@@ -2,7 +2,7 @@
 
 [Open the calculator](https://w3kay.github.io/epc-band-calculator/)
 
-A free EcoWise EPC tool for checking a domestic energy efficiency score in England and Wales. Enter a whole number of 1 or more, move the slider or use the plus and minus buttons. For example, 64 is band D, five points below C.
+A free tool for checking a domestic energy efficiency score in England and Wales. Enter a whole number of 1 or more, move the slider or use the plus and minus buttons. For example, 64 is band D, five points below C.
 
 The calculator interprets an existing score. It cannot assess a property, predict the effect of improvements or issue a certificate. For an official record, [find an EPC on GOV.UK](https://www.gov.uk/find-energy-certificate).
 
