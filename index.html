@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EPC band calculator | EcoWise EPC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6ef;color:#123831;font:16px/1.5 system-ui,sans-serif}
+main{width:min(940px,92%);margin:auto}
+header,footer,.row,.step,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0;border-bottom:1px solid #ced9ce}
+.brand{font-size:21px;font-weight:750;letter-spacing:-.8px}
+small,footer,p{color:#516760}
+h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.055em;line-height:1.1;margin:46px 0 12px}
+p{margin:0 0 28px}
+article{display:grid;grid-template-columns:1fr 1.15fr;box-shadow:0 8px 30px #153b3010;border:1px solid #dbe3da;border-radius:24px;overflow:hidden;background:white}
+section{padding:clamp(24px,4vw,44px)}
+section:first-child{background:#103c33;color:white}
+label,h2{font-weight:650;font-size:18px;margin:0;display:block}
+.step{margin:18px 0 22px;background:#fff;padding:10px;border-radius:16px}
+button,input{font:inherit;color:#123831;text-align:center;border:0;background:white}
+button{background:#e4f1e8;border-radius:11px;width:48px;height:48px;cursor:pointer;font-size:26px;flex:none}
+button:hover{background:#c5eeae}
+input{width:100%;min-width:0;font-size:34px;font-weight:700}
+:focus-visible{outline:3px solid #3689e3;outline-offset:2px}
+input[type=range]{display:block;accent-color:#bef58f;margin:0;height:28px;cursor:pointer}
+.ends{display:flex;justify-content:space-between;color:#bdd4cc;font-size:13px}
+output{display:block;margin-top:32px;padding-top:24px;border-top:1px solid #ffffff40}
+strong{display:block;font-size:38px;letter-spacing:-1px;color:#c5f797}
+#gap{font-size:17px}
+h2{margin-bottom:19px}
+.row{margin:7px 0;font-variant-numeric:tabular-nums;font-weight:600;font-size:14px}
+.bar{width:calc(100% - 65px)}
+b{display:flex;align-items:center;justify-content:space-between;height:38px;padding:0 20px 0 13px;font-size:20px;color:#162e28;clip-path:polygon(0 0,calc(100% - 15px) 0,100% 50%,calc(100% - 15px) 100%,0 100%);border-radius:5px 0 0 5px}
+em{font:700 14px system-ui;background:#112e2a;color:white;padding:2px 8px;border-radius:6px}
+.row.active{font-weight:850}
+footer{margin:22px 0 42px;font-size:14px;flex-wrap:wrap}
+a{color:#165744;text-underline-offset:4px}
+@media(max-width:680px){article{grid-template-columns:1fr}h1{margin-top:26px}header{padding:15px 0}output{margin-top:16px;padding-top:12px}p{margin-bottom:20px}strong{font-size:32px}small{font-size:12px}}
+</style>
+<main>
+<header><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path d="M2 15 18 2 34 15V34H2Z" fill="#12634b"/><path d="M9 27h18M9 21h13M9 15h8" stroke="#c5f797" stroke-width="3"/></svg>EcoWise EPC</div><small>England &amp; Wales</small></header>
+<h1>EPC band calculator</h1>
+<p>Enter a domestic energy efficiency score to see its band and the points needed for the next one.</p>
+<article>
+<section>
+<label for="score">Energy efficiency score</label>
+<div class="step">
+<button id="minus" aria-label="Decrease score">−</button>
+<input id="score" inputmode="numeric" value="64" autocomplete="off" aria-describedby="gap">
+<button id="plus" aria-label="Increase score">+</button>
+</div>
+<input type="range" min="1" max="100" value="64" id="slider" aria-label="Adjust score">
+<div class="ends"><span>1</span><span id="maximum">100</span></div>
+<output for="score slider" aria-live="polite"><strong id="result"></strong><span id="gap"></span></output>
+</section>
+<section><h2>Energy efficiency bands</h2><div id="chart"></div></section>
+</article>
+<footer><span>This tool converts an existing score. Only an accredited assessor can issue an EPC.</span>
+<a href="https://www.gov.uk/find-energy-certificate">Find an EPC ↗</a></footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const score = byId('score'), slider = byId('slider');
+const thresholds = [92, 81, 69, 55, 39, 21, 1];
+const colours = ['#00835c','#4aba76','#a4d551','#ffe060','#ffaf49','#f77d42','#cc3939'];
+const letters = 'ABCDEFG';
+
+function render() {
+  const raw = score.value.trim();
+  const n = Number(raw);
+  const valid = /^\d+$/.test(raw) && Number.isSafeInteger(n) && n >= 1;
+  const index = valid ? thresholds.findIndex(min => n >= min) : -1;
+  score.setAttribute('aria-invalid', String(!valid));
+  byId('minus').disabled = !valid || n === 1;
+  byId('plus').disabled = !valid || n === Number.MAX_SAFE_INTEGER;
+  if (valid) {
+    slider.max = Math.max(100, Number(slider.max), n);
+    slider.value = n;
+    byId('maximum').textContent = slider.max;
+  }
+  byId('result').textContent = valid ? 'Band ' + letters[index] : 'Check score';
+  const gap = thresholds[index - 1] - n;
+  byId('gap').textContent = !valid ? 'Enter a whole number of 1 or more.' :
+    index === 0 ? 'A is the highest band.' :
+    gap + (gap === 1 ? ' point' : ' points') + ' to band ' + letters[index - 1] + ' (' + thresholds[index - 1] + ')';
+  byId('chart').innerHTML = thresholds.map((min,i) => {
+    const range = i ? min + '–' + (thresholds[i-1]-1) : '92+';
+    const badge = index === i ? '<em>' + n + '</em>' : '';
+    const style = 'width:' + (46+i*9) + '%;background:' + colours[i] + (i===0 || i===6 ? ';color:white' : '');
+    return '<div class="row ' + (index===i ? 'active' : '') + '"><div class="bar"><b style="' + style + '">' +
+      letters[i] + badge + '</b></div>' + range + '</div>';
+  }).join('');
+}
+function setScore(n) {
+  score.value = n;
+  render();
+}
+score.oninput = render;
+score.onfocus = () => score.select();
+slider.oninput = () => setScore(slider.value);
+byId('minus').onclick = () => setScore(Number(score.value)-1);
+byId('plus').onclick = () => setScore(Number(score.value)+1);
+render();
+</script>
+</html>
